@@ -1,0 +1,43 @@
+{
+  "name": "pipy-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PIPY: Flow UX-Based Generative AI Integration Platform - Monorepo",
+  "scripts": {
+    "setup": "chmod +x scripts/*.sh && ./scripts/setup.sh",
+    "start:all": "./scripts/start-all.sh",
+    "start:frontend": "cd frontend && npm run dev",
+    "start:backend": "cd backend && ./gradlew bootRun --args='--spring.profiles.active=local'",
+    "start:ai": "cd ai && python main.py",
+    "build:all": "./scripts/build-all.sh",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && ./gradlew build",
+    "install:frontend": "cd frontend && npm install",
+    "install:ai": "cd ai && pip install -r requirements.txt",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down",
+    "clean": "./scripts/clean-all.sh"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/pipy-monorepo.git"
+  },
+  "keywords": [
+    "ai",
+    "generative-ai",
+    "workflow",
+    "node-based",
+    "react",
+    "spring-boot",
+    "fastapi",
+    "monorepo"
+  ],
+  "author": "PIPY Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
