@@ -1,0 +1,67 @@
+name: Deploy AI Service
+
+on:
+  push:
+    branches: [ main ]
+    paths: 
+      - 'ai/**'
+      - '.github/workflows/deploy-ai.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      working-directory: ./ai
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run tests (if any)
+      working-directory: ./ai
+      run: |
+        # Add test commands here when tests are available
+        # python -m pytest tests/
+        echo "No tests configured yet"
+
+    - name: Build Docker image
+      working-directory: ./ai
+      run: |
+        docker build -f Dockerfile.prod -t pipy-ai:${{ github.sha }} .
+
+    - name: Configure Google Cloud CLI
+      uses: google-github-actions/setup-gcloud@v1
+      with:
+        service_account_key: ${{ secrets.GCP_SA_KEY }}
+        project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+    - name: Configure Docker to use gcloud as a credential helper
+      run: gcloud auth configure-docker
+
+    - name: Push Docker image to GCR
+      run: |
+        docker tag pipy-ai:${{ github.sha }} gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-ai:${{ github.sha }}
+        docker tag pipy-ai:${{ github.sha }} gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-ai:latest
+        docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-ai:${{ github.sha }}
+        docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-ai:latest
+
+    - name: Deploy to Cloud Run
+      run: |
+        gcloud run deploy pipy-ai \
+          --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-ai:${{ github.sha }} \
+          --platform managed \
+          --region asia-northeast1 \
+          --allow-unauthenticated \
+          --set-env-vars="PORT=8000" \
+          --set-env-vars="GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" \
+          --set-env-vars="PIPY_API_KEY=${{ secrets.PIPY_API_KEY }}"

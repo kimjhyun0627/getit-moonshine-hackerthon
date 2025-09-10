@@ -1,0 +1,80 @@
+name: Deploy Backend
+
+on:
+  push:
+    branches: [ main ]
+    paths: 
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    - name: Cache Gradle packages
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+
+    - name: Make gradlew executable
+      working-directory: ./backend
+      run: chmod +x ./gradlew
+
+    - name: Build with Gradle
+      working-directory: ./backend
+      run: ./gradlew build -x test
+
+    - name: Build Docker image
+      working-directory: ./backend
+      run: |
+        docker build -f Dockerfile.prod -t pipy-backend:${{ github.sha }} .
+
+    - name: Configure Google Cloud CLI
+      uses: google-github-actions/setup-gcloud@v1
+      with:
+        service_account_key: ${{ secrets.GCP_SA_KEY }}
+        project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+    - name: Configure Docker to use gcloud as a credential helper
+      run: gcloud auth configure-docker
+
+    - name: Push Docker image to GCR
+      run: |
+        docker tag pipy-backend:${{ github.sha }} gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-backend:${{ github.sha }}
+        docker tag pipy-backend:${{ github.sha }} gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-backend:latest
+        docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-backend:${{ github.sha }}
+        docker push gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-backend:latest
+
+    - name: Deploy to Cloud Run
+      run: |
+        gcloud run deploy pipy-backend \
+          --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/pipy-backend:${{ github.sha }} \
+          --platform managed \
+          --region asia-northeast1 \
+          --allow-unauthenticated \
+          --set-env-vars="SPRING_PROFILES_ACTIVE=main" \
+          --set-env-vars="DB_URL=${{ secrets.DB_URL }}" \
+          --set-env-vars="DB_USERNAME=${{ secrets.DB_USERNAME }}" \
+          --set-env-vars="DB_PASSWORD=${{ secrets.DB_PASSWORD }}" \
+          --set-env-vars="GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}" \
+          --set-env-vars="GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" \
+          --set-env-vars="GOOGLE_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }}" \
+          --set-env-vars="GOOGLE_STORAGE_BUCKET=${{ secrets.GOOGLE_STORAGE_BUCKET }}" \
+          --set-env-vars="PIPY_STORAGE_URL=${{ secrets.PIPY_STORAGE_URL }}" \
+          --set-env-vars="PIPY_AI_URL=${{ secrets.PIPY_AI_URL }}"

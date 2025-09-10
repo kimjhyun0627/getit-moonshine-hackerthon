@@ -1,0 +1,119 @@
+name: Test All Services
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-frontend:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install dependencies
+      working-directory: ./frontend
+      run: npm ci
+
+    - name: Run linter
+      working-directory: ./frontend
+      run: npm run lint
+
+    - name: Run tests
+      working-directory: ./frontend
+      run: npm run test --if-present
+
+    - name: Build
+      working-directory: ./frontend
+      run: npm run build
+
+  test-backend:
+    runs-on: ubuntu-latest
+    
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: pipy_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    - name: Cache Gradle packages
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+
+    - name: Make gradlew executable
+      working-directory: ./backend
+      run: chmod +x ./gradlew
+
+    - name: Run tests
+      working-directory: ./backend
+      run: ./gradlew test
+      env:
+        DB_URL: jdbc:mysql://localhost:3306/pipy_test
+        DB_USERNAME: root
+        DB_PASSWORD: test
+
+    - name: Build
+      working-directory: ./backend
+      run: ./gradlew build -x test
+
+  test-ai:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      working-directory: ./ai
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run linter
+      working-directory: ./ai
+      run: |
+        # Add linting when configured
+        # flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+        echo "Linting not configured yet"
+
+    - name: Run tests
+      working-directory: ./ai
+      run: |
+        # Add tests when available
+        # python -m pytest tests/
+        echo "Tests not configured yet"
