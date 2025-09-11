@@ -207,3 +207,4 @@ gsutil cp test.txt gs://pipy-storage-prod/
 
 이제 GCP 설정이 완료되었습니다! 🎉
 
+
