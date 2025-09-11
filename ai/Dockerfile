@@ -17,3 +17,4 @@ COPY . .
 # 애플리케이션 실행
 EXPOSE 8000
 CMD ["python", "main.py"]
+

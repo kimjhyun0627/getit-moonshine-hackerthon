@@ -88,3 +88,4 @@ services:
 volumes:
   mysql_prod_data:
   redis_prod_data:
+

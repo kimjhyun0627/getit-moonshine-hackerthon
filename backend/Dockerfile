@@ -15,3 +15,4 @@ RUN ./gradlew build -x test --no-daemon
 # 애플리케이션 실행
 EXPOSE 3000
 CMD ["java", "-jar", "build/libs/*.jar", "--spring.profiles.active=local"]
+

@@ -206,3 +206,4 @@ gsutil cp test.txt gs://pipy-storage-prod/
    - 전송 중 데이터 암호화 (HTTPS)
 
 이제 GCP 설정이 완료되었습니다! 🎉
+

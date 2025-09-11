@@ -60,3 +60,4 @@ SERVICE_URL=$(gcloud run services describe $SERVICE_NAME --platform managed --re
 echo "🌐 URL: $SERVICE_URL"
 
 cd ..
+
