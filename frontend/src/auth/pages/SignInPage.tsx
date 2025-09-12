@@ -8,6 +8,7 @@ import { axiosClient } from '@/global/api/axios';
 export default function SignInPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  
   return (
     <div className='fixed flex h-screen w-screen justify-center overflow-y-hidden bg-white'>
       <div className='flex w-full max-w-[80%] gap-[20%]'>
@@ -19,7 +20,6 @@ export default function SignInPage() {
           </h1>
 
           <div className='mt-12 flex flex-col items-center'>
-          </div>
             <button
               onClick={() => {
                 window.location.href = axiosClient.getUri({
