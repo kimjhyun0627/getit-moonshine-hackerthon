@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import pipy.exception.UnprocessablePromptException;
 import pipy.domain.node.NodeAnalyzeResult;
-import pipy.domain.node.NodeAnalyzer;
+import pipy.service.node.NodeAnalyzer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 

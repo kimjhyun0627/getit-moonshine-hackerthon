@@ -1,9 +1,10 @@
-package pipy.domain.project;
+package pipy.service.project;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pipy.domain.member.Member;
 import pipy.repository.project.ProjectJpaRepository;
+import pipy.domain.project.Project;
 
 import java.util.List;
 

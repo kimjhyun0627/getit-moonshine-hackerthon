@@ -1,8 +1,9 @@
-package pipy.domain.project;
+package pipy.service.project;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import pipy.repository.project.ProjectJpaRepository;
+import pipy.domain.project.Project;
 
 @Component
 @RequiredArgsConstructor

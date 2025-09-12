@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import pipy.service.node.StorageSaveCommand;
 import pipy.service.node.StorageManager;
 import pipy.domain.project.Project;
-import pipy.domain.project.ProjectUpdater;
+import pipy.service.project.ProjectUpdater;
 
 import java.io.IOException;
 

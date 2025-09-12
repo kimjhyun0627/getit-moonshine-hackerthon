@@ -1,6 +1,7 @@
-package pipy.domain.node;
+package pipy.service.node;
 
 import reactor.core.publisher.Flux;
+import pipy.domain.node.NodeAnalyzeResult;
 
 public interface NodeAnalyzer {
 

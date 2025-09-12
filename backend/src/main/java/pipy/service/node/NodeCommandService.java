@@ -7,7 +7,7 @@ import pipy.exception.HttpResponseException;
 import pipy.exception.PipyException;
 import pipy.exception.NodeAnalyzeFailedException;
 import pipy.exception.UnprocessablePromptException;
-import pipy.domain.node.NodeAnalyzer;
+import pipy.service.node.NodeAnalyzer;
 import pipy.dto.response.node.NodeAnalyzeResponse;
 
 import java.util.List;

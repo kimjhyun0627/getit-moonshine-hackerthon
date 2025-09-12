@@ -1,8 +1,9 @@
-package pipy.domain.project;
+package pipy.service.project;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import pipy.domain.project.Project;
 
 @Component
 @RequiredArgsConstructor

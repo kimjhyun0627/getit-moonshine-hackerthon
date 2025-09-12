@@ -16,6 +16,7 @@ import pipy.dto.request.node.ImageGenerationRequest;
 import pipy.dto.request.node.NodeAnalyzeRequest;
 import pipy.dto.response.node.ImageGenerationResponse;
 import pipy.dto.response.node.NodeAnalyzeResponse;
+import pipy.service.node.ImageGenerationPromptMapper;
 import reactor.core.publisher.Flux;
 
 import java.util.List;

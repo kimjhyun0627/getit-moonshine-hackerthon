@@ -1,4 +1,4 @@
-package pipy.controller.node;
+package pipy.service.node;
 
 import pipy.service.node.CategoryImageGenerationPrompt;
 import pipy.service.node.GroupImageGenerationPrompt;

@@ -7,6 +7,8 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import pipy.domain.member.*;
+import pipy.service.member.MemberReader;
+import pipy.service.member.MemberWriter;
 import pipy.domain.auth.GoogleOAuth2User;
 import pipy.domain.auth.GoogleOAuth2UserInfo;
 

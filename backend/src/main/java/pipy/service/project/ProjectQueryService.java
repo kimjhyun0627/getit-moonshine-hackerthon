@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pipy.domain.member.Member;
 import pipy.domain.project.Project;
-import pipy.domain.project.ProjectReader;
+import pipy.service.project.ProjectReader;
 
 import java.util.List;
 
